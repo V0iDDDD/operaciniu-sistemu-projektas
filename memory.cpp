@@ -8,13 +8,13 @@ Memory::Memory() {
     }
 }
 
-std::string Memory::readWord(int wordAddress) {
+Word Memory::readWord(int wordAddress) {
     if (wordAddress < 0 || wordAddress > TOTAL_WORDS - 1) {
         throw std::out_of_range("readWord: blogas adresas");  
     }
    
     int firstByteAddress = wordAddress * WORD_SIZE;
-    std::string word(WORD_SIZE, '\0');
+    Word word(WORD_SIZE, '\0');
     for (int i = 0; i < WORD_SIZE; ++i) {
         word[i] = bytes[i + firstByteAddress];
     }
@@ -23,7 +23,7 @@ std::string Memory::readWord(int wordAddress) {
     
 }
 
-void Memory::writeWord(int wordAddress, const std::string &word) {
+void Memory::writeWord(int wordAddress, const Word &word) {
     if (wordAddress < 0 || wordAddress > TOTAL_WORDS - 1) {
         throw std::out_of_range("writeWord: blogas adresas");  
     }
@@ -32,7 +32,7 @@ void Memory::writeWord(int wordAddress, const std::string &word) {
         throw std::out_of_range("writeWord: per ilgas zodis"); 
     }
     
-    std::string paddedWord(WORD_SIZE, '\0');
+    Word paddedWord(WORD_SIZE, '\0');
 
     for (int i = 0; i < (int)word.size(); ++i) {
         paddedWord[i] = word[i];

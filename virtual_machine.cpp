@@ -43,6 +43,12 @@ uint8_t decode(const Word &word, Command &cmd, uint16_t &xy) {
     return 0;
 }
 
+uint8_t validateCommand(const Word &word) {
+    Command cmd;
+    uint16_t xy;
+    return decode(word, cmd, xy);
+}
+
 void step(Memory &mem, Cpu &cpu) {
     int realAddressOfCommand = translate(mem, cpu.PTR, cpu.PC);
     if (realAddressOfCommand == -1) {

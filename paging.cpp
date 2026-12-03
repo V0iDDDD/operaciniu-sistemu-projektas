@@ -1,7 +1,7 @@
 #include "paging.hpp"
 
 int translate(Memory &mem, const Word &ptr, int virtualAddress) {
-    if (virtualAddress < 0 || virtualAddress > 0xFF) {
+    if (virtualAddress < 0 || virtualAddress >= VIRTUAL_BLOCKS * BLOCK_WORDS) {
         return -1;
     }
 

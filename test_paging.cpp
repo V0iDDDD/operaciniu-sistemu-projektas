@@ -20,6 +20,7 @@ int main() {
     }
 
     m.writeBlock(0x1F, pageTable);
+    m.writeWord(BLOCK_WORDS * 0x1F  + BLOCK_WORDS, "0001");
     m.printBlock(0x1F);
 
     Word ptr = "001F";
@@ -29,6 +30,7 @@ int main() {
     int virtualAddress1 = 0x12;
     int virtualAddress2 = 0xFF;
     int virtualAddress3 = 0X70;
+    int virtualAddress4 = 0X100;
     
     // realus = 16 * [16 * (16 * a2 + a3) + x1] + x2 
 
@@ -40,6 +42,8 @@ int main() {
     check(translate(m, badPtr, virtualAddress1) == -1, "translate(mem, 0044, 0x12)");
 
     check(translate(m, notHexPtr, virtualAddress1) == -1, "translate(mem, 00EJ, 0x12)");
+
+    check(translate(m, ptr, virtualAddress4) == -1, "translate(mem, 001F, 0x100)");
 
     m.writeWord(0x1F * BLOCK_WORDS + 7, "HAHA");
     m.printBlock(0x1F);

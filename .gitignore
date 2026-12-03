@@ -6,3 +6,4 @@ test_memory
 test_alu
 test_paging
 test_vm
+test_loader

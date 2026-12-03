@@ -16,9 +16,13 @@ enum class Command // kad komandos nesikirstu su registru vardais
     GI, PI, GW, PW, GM, PM
 };
 
-// iskaido zodi: komanda ir (jei yra) adresas xy. 
+// isskaido zodi: komanda ir (jei yra) adresas xy. 
 // 0 - viskas gerai, priesingu atveju - kuri PI nustatyti
 uint8_t decode(const Word &word, Command &cmd, uint16_t &xy);
+
+// maza funkcija, kad butu galima tiesiog patikrinti, ar komanda validi
+// 0 - viskas gerai, priesingu atveju - kuri PI nustatyti
+uint8_t validateCommand(const Word &word);
 
 void step(Memory &mem, Cpu &cpu);
 

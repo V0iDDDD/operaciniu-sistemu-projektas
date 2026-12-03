@@ -3,9 +3,9 @@
 
 #include <cstdint>
 #include <string>
+#include "machine.hpp"
 
-using Word = std::string;   // 4 simboliai; skaicius - 4 hex simboliai ("FFF6" = -10)
-constexpr int HEX_DIGITS = 4;
+constexpr int HEX_DIGITS = WORD_SIZE;
 
 constexpr uint8_t FLAG_CF = 1;
 constexpr uint8_t FLAG_ZF = 2;
