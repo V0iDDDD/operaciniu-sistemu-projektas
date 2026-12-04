@@ -77,6 +77,68 @@ int main() {
     full.insert(full.end() - 1, "ADDA");   // 257 komandos
     check(!parseProgram(mem, full, err), "257 komandos netelpa");
 
+    // $DAT DALIS -- TEISINGOS
+
+    check(parseProgram(mem, {"$COD", "$END"}, err), "tuscia programa");
+
+    check(parseProgram(mem, {"$COD", "HALT", "$DAT", "F0 : \"abc\"", "$END"}, err)
+          && superWord(mem, 0xF0) == "abc ",
+          "trumpas tekstas papildomas tarpais");
+
+    check(parseProgram(mem, {"$COD", "HALT", "$DAT", "F0 : \"labas pasauli nnnn\" # ats", "$END"}, err)
+          && superWord(mem, 0xF0) == "laba" && superWord(mem, 0xF1) == "s pa"
+          && superWord(mem, 0xF3) == "i nn" && superWord(mem, 0xF4) == "nn  ",
+          "tekstas per kelis zodzius, komentaras po kabutes");
+
+    check(parseProgram(mem, {"$COD", "HALT", "$DAT", "FC : \"abcdefghijklmnop\"", "$END"}, err)
+          && superWord(mem, 0xFF) == "mnop",
+          "tekstas baigiasi tiksliai FF");
+
+    check(parseProgram(mem, {"$COD", "HALT", "$DAT", "F0 : 0005", "F1 : FFFF # -1", "$END"}, err)
+          && superWord(mem, 0xF0) == "0005" && superWord(mem, 0xF1) == "FFFF",
+          "skaiciai");
+
+    check(parseProgram(mem, {"$COD", "HALT", "$DAT", "01 : 0005", "$END"}, err)
+          && superWord(mem, 0) == "HALT" && superWord(mem, 1) == "0005",
+          "duomenys iskart po kodo");
+
+    // $DAT DALIS -- KLAIDINGOS
+
+    check(!parseProgram(mem, {"$DAT", "00 : \"Labas rytas\"", "$END"}, err), "nera kodo dalies");
+
+    check(!parseProgram(mem, {"$COD", "HALT", "$DAT", "FC : \"abcdefghijklmnopq\"", "$END"}, err),
+          "tekstas netelpa uz FF");
+
+    check(!parseProgram(mem, {"$COD", "HALT", "$DAT", "F0 : \"abc", "$END"}, err)
+          && err == "Line 4: missing end quote",
+          "nera uzdaranciosios kabutes");
+
+    check(!parseProgram(mem, {"$COD", "HALT", "$DAT", "F0 : \"abc\" x", "$END"}, err),
+          "simboliai po kabutes");
+
+    check(!parseProgram(mem, {"$COD", "HALT", "$DAT", "F0 : 05", "$END"}, err),
+          "skaicius trumpesnis nei 4");
+
+    check(!parseProgram(mem, {"$COD", "HALT", "$DAT", "F0 : 00GZ", "$END"}, err),
+          "skaicius ne hex");
+
+    check(!parseProgram(mem, {"$COD", "HALT", "$DAT", "F0 : 00051", "$END"}, err),
+          "skaicius ilgesnis nei 4");
+
+    check(!parseProgram(mem, {"$COD", "HALT", "$DAT", "G0 : 0005", "$END"}, err)
+          && err == "Line 4: invalid address, must be hex",
+          "duomenu adresas ne hex");
+
+    check(!parseProgram(mem, {"$COD", "HALT", "$DAT", "00 : 0005", "$END"}, err)
+          && err == "Line 4: data overwrites code",
+          "duomenys ant kodo");
+
+    check(!parseProgram(mem, {"$COD", "HALT", "$DAT", "F0 = 0005", "$END"}, err),
+          "blogas skirtukas");
+
+    check(!parseProgram(mem, {"$COD", "HALT", "$DAT", "F0 : ", "$END"}, err),
+          "nera reiksmes");
+
     std::cout << (failed == 0 ? "test_loader: visi testai praejo\n" : "test_loader: yra klaidu\n");
     return failed == 0 ? 0 : 1;
 }

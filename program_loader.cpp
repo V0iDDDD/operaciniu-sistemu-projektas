@@ -1,6 +1,8 @@
 #include "program_loader.hpp"
 #include "virtual_machine.hpp"
 
+constexpr size_t VALUE_START = 5;
+
 static bool isComment(const std::string &line, size_t start) {
     size_t j = 0;
     while (start + j < line.length()) {
@@ -15,6 +17,10 @@ static bool isComment(const std::string &line, size_t start) {
     }
 
     return false;
+}
+
+static std::string addLineNum(const std::string &msg, size_t i) {
+    return "Line " + std::to_string(i + 1) + ": " + msg;
 }
 
 bool parseProgram(Memory &mem, const std::vector<std::string> &programLines, std::string &errorMsg) {
@@ -46,25 +52,25 @@ bool parseProgram(Memory &mem, const std::vector<std::string> &programLines, std
         }
 
         if (segment == Segment::NONE && word != "$COD") {
-            errorMsg = "Line " + std::to_string(i + 1) + ": invalid syntax";
+            errorMsg = addLineNum("only empty lines and #comments can be written before $COD", i);
             return false;
         }
 
         if (line.length() < WORD_SIZE) {
-            errorMsg = "Line " + std::to_string(i + 1) + ": invalid syntax";
+            errorMsg = addLineNum("program line has to be empty or at least " + std::to_string(WORD_SIZE) + " characters long", i);
             return false;
         }
 
         if (line.size() > WORD_SIZE && segment != Segment::DATA) {
             if (!isComment(line, WORD_SIZE)) {
-                errorMsg = "Line " + std::to_string(i + 1) + ": invalid syntax";
+                errorMsg = addLineNum("only a #comment can follow a command or segment specifier", i);
                 return false;
             }
         }
 
         if (word == "$COD") {
             if (segment != Segment::NONE) {
-                errorMsg = "Line " + std::to_string(i + 1) + ": invalid syntax";
+                errorMsg = addLineNum("attempt to enter code segment for the second time", i);
                 return false;
             }
             segment = Segment::CODE;
@@ -83,12 +89,12 @@ bool parseProgram(Memory &mem, const std::vector<std::string> &programLines, std
             uint8_t error = validateCommand(word);
 
             if (error == PI_OPCODE) {
-                errorMsg = "Line " + std::to_string(i + 1) + ": unknown command";
+                errorMsg = addLineNum("unknown command", i);
                 return false;
             }
 
             if (error == PI_ADDRESS) {
-                errorMsg = "Line " + std::to_string(i + 1) + ": invalid address, must be hex";
+                errorMsg = addLineNum("invalid address, must be hex", i);
                 return false;
             }
 
@@ -99,6 +105,87 @@ bool parseProgram(Memory &mem, const std::vector<std::string> &programLines, std
 
             mem.writeWord(SUPER_FIRST_BLOCK * BLOCK_WORDS + commandNum, word);
             ++commandNum;
+        }
+
+        else if (segment == Segment::DATA) {
+            uint16_t dataAddress;
+            if (!fromHex("00" + word.substr(0, WORD_SIZE / 2), dataAddress)) {
+                errorMsg = addLineNum("invalid address, must be hex", i);
+                return false;
+            }
+
+            if (dataAddress < commandNum) {
+                errorMsg = addLineNum("data overwrites code", i);
+                return false;
+            }
+
+            if (line.substr(WORD_SIZE / 2, 3) != " : ") {
+                errorMsg = addLineNum("invalid syntax; must be XY : [\"<your message>\"][<4 digit hex number>], X, Y - hex digits, [...] mark options", i);
+                return false;
+            }
+
+            if (line.length() < VALUE_START + 1) {
+                errorMsg = addLineNum("no data provided", i);
+                return false;
+            }
+
+            if (line.at(VALUE_START) == '"') {
+                size_t endOfMsg = line.find('"', VALUE_START + 1);
+
+                if (endOfMsg == std::string::npos) {
+                    errorMsg = addLineNum("missing end quote", i);
+                    return false;
+                }
+
+                if (line.length() > endOfMsg + 1 && !isComment(line, endOfMsg + 1)) {
+                    errorMsg = addLineNum("only a #comment can follow \"<your message>\"", i);
+                    return false;
+                }
+
+                std::string msg = line.substr(VALUE_START + 1, endOfMsg - (VALUE_START + 1));
+
+                if (msg.length() == 0) {
+                    continue;
+                }
+
+                while (msg.length() % WORD_SIZE != 0) {
+                    msg.append(" ");
+                }
+
+                int numberOfDataBlocks = msg.length() / WORD_SIZE;
+                if (dataAddress + numberOfDataBlocks > VIRTUAL_BLOCKS * BLOCK_WORDS) {
+                    errorMsg = addLineNum("message doesn't fit in the memory", i);
+                    return false;
+                }
+
+                for (int k = 0; k < numberOfDataBlocks; ++k) {
+                    mem.writeWord(SUPER_FIRST_BLOCK * BLOCK_WORDS + dataAddress + k, msg.substr(k * WORD_SIZE, WORD_SIZE));
+                }
+                
+            }
+
+            else {
+                uint16_t hex;
+
+                if (line.length() < VALUE_START + WORD_SIZE) {
+                    errorMsg = addLineNum("invalid data (number must be 4 digit hex)", i);
+                    return false;
+                }
+
+                if (line.length() > VALUE_START + WORD_SIZE && !isComment(line, VALUE_START + WORD_SIZE)) {
+                    errorMsg = addLineNum("only a #comment can follow a hex number (data)", i);
+                    return false;
+                }
+
+                if (!fromHex(line.substr(VALUE_START, WORD_SIZE), hex)) {
+                    errorMsg = addLineNum("invalid data (number must be 4 digit hex)", i);
+                    return false;
+                }
+
+                mem.writeWord(SUPER_FIRST_BLOCK * BLOCK_WORDS + dataAddress, line.substr(VALUE_START, WORD_SIZE));
+
+            }
+
         }
     }
 
