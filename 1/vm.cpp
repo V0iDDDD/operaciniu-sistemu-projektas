@@ -23,12 +23,17 @@ int32_t memory[BLOCKS][WORDS];
 
 enum Command
 {
-    ADDA, SUBA, MULA, DIVA, ANDA, ORA, XORA, NOTA, COMP, JP, JE, JN, JB, Jb, JA, Ja, JL, Jl, JG, Jg, LA, LB, SA, SB, LOCK, ULCK, RS, WS, SWAP, HALT, GI, PI, GW, PW, GM, PM
+    ADDA, SUBA, MULA, DIVA, ANDA, ORA, XORA, NOTA, COMP,
+    JP, JE, JN, JB, Jb, JA, Ja, JL, Jl, JG, Jg,
+    LA, LB, SA, SB,
+    LOCK, ULCK, RS, WS,
+    SWAP, HALT,
+    GI, PI, GW, PW, GM, PM
 };
 
 map<string, Command> command_map = {
     // arithmetic
-    {"ADDA", Command::ADDA}, {"SUBA", Command::SUBA}, {"MULA", Command::MULA}, {"DIVA", Command::MULA}, {"ANDA", Command::ANDA}, {"_ORA", Command::ORA}, {"XORA", Command::XORA}, {"NOTA", Command::NOTA}, {"COMP", Command::COMP},
+    {"ADDA", Command::ADDA}, {"SUBA", Command::SUBA}, {"MULA", Command::MULA}, {"DIVA", Command::DIVA}, {"ANDA", Command::ANDA}, {"_ORA", Command::ORA}, {"XORA", Command::XORA}, {"NOTA", Command::NOTA}, {"COMP", Command::COMP},
     
     // jumps
     {"JP", Command::JP}, {"JE", Command::JE}, {"JN", Command::JN},
@@ -50,7 +55,7 @@ map<string, Command> command_map = {
 
 int32_t ascii_to_word(string s)
 {
-    int32_t result;
+    int32_t result = 0;
     for (int i = 0; i < 4; i++)
         result += ((uint8_t)s[i]) << 8*(3-i);
     return result;
@@ -213,7 +218,7 @@ int main()
                     reg_PC = argument;
                 break;
             case Command::Jb:
-                if ((reg_SF & CARRY_FLAG) == CARRY_FLAG || (reg_SF & ZERO_FLAG) == 0)
+                if ((reg_SF & CARRY_FLAG) == CARRY_FLAG || (reg_SF & ZERO_FLAG) == ZERO_FLAG)
                     reg_PC = argument;
                 break;
             case Command::JA:
@@ -233,7 +238,7 @@ int main()
                     reg_PC = argument;
                 break;
             case Command::JG:
-                if ((reg_SF & ZERO_FLAG) == 0 || ((reg_SF & SIGN_FLAG) >> 2 == (reg_SF & OVERFLOW_FLAG) >> 3))
+                if ((reg_SF & ZERO_FLAG) == 0 && ((reg_SF & SIGN_FLAG) >> 2 == (reg_SF & OVERFLOW_FLAG) >> 3))
                     reg_PC = argument;
                 break;
             case Command::Jg:

@@ -1,4 +1,5 @@
 # Sukompiliuoti failai
+.vscode
 *.o
 *.exe
 a.out
