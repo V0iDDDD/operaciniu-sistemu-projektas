@@ -1,3 +1,5 @@
+#include <random>
+#include <algorithm>
 #include "program_loader.hpp"
 #include "virtual_machine.hpp"
 
@@ -191,4 +193,41 @@ bool parseProgram(Memory &mem, const std::vector<std::string> &programLines, std
 
     errorMsg = "Missing $END mark";
     return false;
+}
+
+bool loadProgram(Memory &mem, std::array<bool, USER_BLOCKS - SHARED_BLOCKS> &usedBlocks, Word &ptr) {
+    std::vector<int> freeBlockNumbers;
+
+    for (int i = 0; i < USER_BLOCKS - SHARED_BLOCKS; ++i) {
+        if (!usedBlocks[i]) {
+            freeBlockNumbers.push_back(i);
+        }
+    }
+
+    if (freeBlockNumbers.size() < VIRTUAL_BLOCKS + 1) {
+        return false;
+    }
+
+    std::random_device rd;
+    std::mt19937 g(rd());
+
+    std::shuffle(freeBlockNumbers.begin(), freeBlockNumbers.end(), g);
+
+    int tableBlock = freeBlockNumbers.at(VIRTUAL_BLOCKS);
+    int pageBlockNum;
+
+    for (int i = 0; i < VIRTUAL_BLOCKS; ++i) {
+        pageBlockNum = freeBlockNumbers.at(i);
+        // keliam komandas ir duomenis i laisvus naudotojo atminties blokus
+        mem.writeBlock(pageBlockNum, mem.readBlock(SUPER_FIRST_BLOCK + i));
+        usedBlocks[pageBlockNum] = true;
+
+        // pildom puslapiu lentele
+        mem.writeWord(tableBlock * BLOCK_WORDS + i, toHex(pageBlockNum));
+    }
+
+    ptr = toHex(tableBlock);
+    usedBlocks[tableBlock] = true;
+
+    return true;
 }

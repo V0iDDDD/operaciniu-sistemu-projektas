@@ -9,4 +9,9 @@
 // Priesingu atveju, grazina false (errorMsg tuomet paaiskina klaida).
 bool parseProgram(Memory &mem, const std::vector<std::string> &programLines, std::string &errorMsg);
 
+// Uzkrauna validuotos programos komandas ir duomenis is supervizorines atminties i naudotojo atminti.
+// Jei uztenka atminties, grazina true.
+// Priesingu atveju, grazina false.
+bool loadProgram(Memory &mem, std::array<bool, USER_BLOCKS - SHARED_BLOCKS> &usedBlocks, Word &ptr);
+
 #endif // PROGRAM_LOADER_HPP
