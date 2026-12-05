@@ -10,7 +10,7 @@ Memory::Memory() {
 
 Word Memory::readWord(int wordAddress) {
     if (wordAddress < 0 || wordAddress > TOTAL_WORDS - 1) {
-        throw std::out_of_range("readWord: blogas adresas");  
+        throw std::out_of_range("readWord: invalid address");  
     }
    
     int firstByteAddress = wordAddress * WORD_SIZE;
@@ -25,11 +25,11 @@ Word Memory::readWord(int wordAddress) {
 
 void Memory::writeWord(int wordAddress, const Word &word) {
     if (wordAddress < 0 || wordAddress > TOTAL_WORDS - 1) {
-        throw std::out_of_range("writeWord: blogas adresas");  
+        throw std::out_of_range("writeWord: invalid address");  
     }
 
     if (word.size() > WORD_SIZE) {
-        throw std::out_of_range("writeWord: per ilgas zodis"); 
+        throw std::out_of_range("writeWord: word too long"); 
     }
     
     Word paddedWord(WORD_SIZE, '\0');
@@ -46,7 +46,7 @@ void Memory::writeWord(int wordAddress, const Word &word) {
 
 Block Memory::readBlock(int blockNumber) {
     if (blockNumber < 0 || blockNumber > TOTAL_BLOCKS - 1) {
-        throw std::out_of_range("readBlock: blogas bloko numeris"); 
+        throw std::out_of_range("readBlock: invalid block number"); 
     }
 
     int firstWordAddress = blockNumber * BLOCK_WORDS;
@@ -60,7 +60,7 @@ Block Memory::readBlock(int blockNumber) {
 
 void Memory::writeBlock(int blockNumber, const Block &block) {
     if (blockNumber < 0 || blockNumber > TOTAL_BLOCKS - 1) {
-        throw std::out_of_range("writeBlock: blogas bloko numeris"); 
+        throw std::out_of_range("writeBlock: invalid block number"); 
     }
 
     int firstWordAddress = blockNumber * BLOCK_WORDS;
