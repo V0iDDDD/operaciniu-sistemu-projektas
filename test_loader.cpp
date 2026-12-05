@@ -144,12 +144,13 @@ int main() {
 
       {
             Memory m;
+            ChannelDevice ch(m);
             std::array<bool, SHARED_FIRST_BLOCK> used{};
             Word ptr;
             parseProgram(m, {"$COD", "LA10", "HALT", "$DAT", "F0 : \"abcd\"", "$END"}, err);
 
             int count = 0;
-            bool ok = loadProgram(m, used, ptr);
+            bool ok = loadProgram(m, ch, used, ptr);
             for (bool b : used) {
                   count += b;
             }
@@ -160,21 +161,22 @@ int main() {
                   "per puslapiu lentele randamos komandos ir duomenys");
 
             Word ptr2, ptr3, ptr4, ptr5;
-            check(loadProgram(m, used, ptr2) && loadProgram(m, used, ptr3) && loadProgram(m, used, ptr4),
+            check(loadProgram(m, ch, used, ptr2) && loadProgram(m, ch, used, ptr3) && loadProgram(m, ch, used, ptr4),
                   "telpa 4 programos");
-            check(!loadProgram(m, used, ptr5), "5-a programa netelpa");
+            check(!loadProgram(m, ch, used, ptr5), "5-a programa netelpa");
             check(m.readWord(translate(m, ptr, 0)) == "LA10", "kitos programos nesugadina pirmosios");
       }
 
       { 
             Memory m;
+            ChannelDevice ch(m);
             std::array<bool, SHARED_FIRST_BLOCK> used{};
             for (int i = 0; i < SHARED_FIRST_BLOCK - VIRTUAL_BLOCKS; ++i) {
                   used[i] = true;   // laisvi tik 16 bloku
             }
             Word ptr;
             parseProgram(m, {"$COD", "HALT", "$END"}, err);
-            bool ok = loadProgram(m, used, ptr);
+            bool ok = loadProgram(m, ch, used, ptr);
             int count = 0;
             for (bool b : used) {
                   count += b;

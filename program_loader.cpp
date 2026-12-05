@@ -195,7 +195,7 @@ bool parseProgram(Memory &mem, const std::vector<std::string> &programLines, std
     return false;
 }
 
-bool loadProgram(Memory &mem, std::array<bool, USER_BLOCKS - SHARED_BLOCKS> &usedBlocks, Word &ptr) {
+bool loadProgram(Memory &mem, ChannelDevice &chadev, std::array<bool, USER_BLOCKS - SHARED_BLOCKS> &usedBlocks, Word &ptr) {
     std::vector<int> freeBlockNumbers;
 
     for (int i = 0; i < USER_BLOCKS - SHARED_BLOCKS; ++i) {
@@ -216,10 +216,17 @@ bool loadProgram(Memory &mem, std::array<bool, USER_BLOCKS - SHARED_BLOCKS> &use
     int tableBlock = freeBlockNumbers.at(VIRTUAL_BLOCKS);
     int pageBlockNum;
 
+    chadev.ST = ST_DT_SUPERVISOR_MEMORY;
+    chadev.DT = ST_DT_USER_MEMORY;
+
     for (int i = 0; i < VIRTUAL_BLOCKS; ++i) {
         pageBlockNum = freeBlockNumbers.at(i);
         // keliam komandas ir duomenis i laisvus naudotojo atminties blokus
-        mem.writeBlock(pageBlockNum, mem.readBlock(SUPER_FIRST_BLOCK + i));
+
+        chadev.SB = i;
+        chadev.DB = pageBlockNum;
+        chadev.xchg();
+        
         usedBlocks[pageBlockNum] = true;
 
         // pildom puslapiu lentele
