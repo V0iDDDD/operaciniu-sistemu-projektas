@@ -1,5 +1,6 @@
 #include "channel_device.hpp"
 #include "machine.hpp"
+#include <iostream>
 
 ChannelDevice::ChannelDevice(Memory &m, ExternalMemory &em) : mem(m), extmem(em){}
 
@@ -31,6 +32,9 @@ bool ChannelDevice::xchg() {
             block = extmem.readBlock(SB);
             break;
         
+        case ST_DT_IO_STREAM:
+            break;
+
         default:
             return false;
     }
@@ -52,6 +56,18 @@ bool ChannelDevice::xchg() {
             mem.writeBlock(DB + SUPER_FIRST_BLOCK, block);
             break;
         
+        case ST_DT_IO_STREAM:
+            // DB ignoruojam
+            for (int i = 0; i < BLOCK_WORDS; ++i) {
+                for (int j = 0; j < WORD_SIZE; ++j) {
+                    char c = block.at(i).at(j);
+                    if (c != '\0') {
+                        std::cout << c;
+                    }
+                }
+            }
+            break;
+
         default:
             return false;
     }

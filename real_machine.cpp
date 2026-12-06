@@ -1,5 +1,6 @@
 #include "real_machine.hpp"
 #include "virtual_machine.hpp"
+#include "paging.hpp"
 
 RealMachine::RealMachine() : chadev(mem, extmem) {}
 
@@ -40,18 +41,55 @@ void RealMachine::stepRM() {
     
     if (test()) {
         cpu.MODE = MODE_SUPER;
-        if (cpu.PI != 0) {
-            if (cpu.PI == PI_ADDRESS) endProgram("Program terminated: PI = 1 (invalid address)");
-            if (cpu.PI == PI_OPCODE) endProgram("Program terminated: PI = 2 (unknown command)");
-            if (cpu.PI == PI_DIVISION) endProgram("Program terminated: PI = 3 (division error)");
-            if (cpu.PI == PI_ASSIGNMENT) endProgram("Program terminated: PI = 4 (invalid assignment)");
-        }
 
         if (cpu.SI == SI_HALT) endProgram("Program finished (HALT)");
 
         else if (cpu.SI != 0) {
             // TODO: apdoroti SI 1-8, 10-11
+            if (cpu.SI == SI_PW) {
+                int realAddress = translate(mem, cpu.PTR, getxyFromCommand());
+                outputText((mem.readWord(realAddress)) + "\n");
+            }
+
+            else if (cpu.SI == SI_PI) {
+                int realAddress = translate(mem, cpu.PTR, getxyFromCommand());
+                Word word = mem.readWord(realAddress);
+                uint16_t number;
+
+                if (!fromHex(word, number)) {
+                    cpu.PI = PI_ASSIGNMENT;
+                }
+                else {
+                    outputText(std::to_string(toSigned(number)) + "\n");
+                }
+            }
+
+            else if (cpu.SI == SI_PM) {
+                int xy = getxyFromCommand();
+                int realAddress;
+                std::string text;
+                size_t pos;
+
+                for (int i = xy; i < VIRTUAL_BLOCKS * BLOCK_WORDS; ++i) {
+                    realAddress = translate(mem, cpu.PTR, i);
+                    text += mem.readWord(realAddress);
+                    if ((pos = text.find("nnnn")) != std::string::npos) {
+                        text = text.substr(0, pos);
+                        break;
+                    }
+                }
+
+                outputText(text + "\n");
+            }
+
             cpu.SI = 0;
+        }
+
+        if (cpu.PI != 0) {
+            if (cpu.PI == PI_ADDRESS) endProgram("Program terminated: PI = 1 (invalid address)");
+            if (cpu.PI == PI_OPCODE) endProgram("Program terminated: PI = 2 (unknown command)");
+            if (cpu.PI == PI_DIVISION) endProgram("Program terminated: PI = 3 (division error)");
+            if (cpu.PI == PI_ASSIGNMENT) endProgram("Program terminated: PI = 4 (invalid assignment)");
         }
 
         if (cpu.TI == 0) cpu.TI = TI_START;
@@ -85,3 +123,38 @@ void RealMachine::endProgram(std::string stopReasonMsg) {
     }
 }
 
+void RealMachine::outputText(const std::string &text) {
+    size_t textLen = text.length();
+    std::string paddedText = text;
+    Block block;
+
+    while (paddedText.length() % (BLOCK_WORDS * WORD_SIZE) != 0) {
+        paddedText.push_back('\0');
+    }
+
+    for (size_t i = 0; i < textLen; i += BLOCK_WORDS * WORD_SIZE) {
+        for (int j = 0; j < BLOCK_WORDS; ++j) {
+            block.at(j) = paddedText.substr(i + j * WORD_SIZE, WORD_SIZE);
+        }
+
+        mem.writeBlock(SUPER_FIRST_BLOCK, block);
+
+        chadev.ST = ST_DT_SUPERVISOR_MEMORY;
+        chadev.DT = ST_DT_IO_STREAM;
+        chadev.SB = 0;
+        chadev.xchg();
+
+    }
+}
+
+int RealMachine::getxyFromCommand() {
+    int realAddress = translate(mem, cpu.PTR, cpu.PC - 1); // PC - 1, nes padidinam pries vykdyma.
+    // translate negali grazinti -1, nes stepVM si adresa ka tik isverte.
+
+    Word command = mem.readWord(realAddress);
+
+    uint16_t xy;
+    fromHex("00" + command.substr(2, 2), xy); // jau pravaliduota, nereikia tikrinti ar valid hex.
+
+    return xy;
+}

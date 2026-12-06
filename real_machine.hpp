@@ -20,12 +20,13 @@ public:
     std::string stopReason;
     
     bool loadProgramByName(const std::string &programName, std::string &errorMsg);
-
     void stepRM();
-
     bool test();
-
     void endProgram(std::string stopReasonMsg);
+    void outputText(const std::string &text);
+    
+private:
+    int getxyFromCommand();
 };
 
 #endif // REAL_MACHINE_HPP
