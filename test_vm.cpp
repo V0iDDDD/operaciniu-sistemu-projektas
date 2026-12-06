@@ -35,7 +35,7 @@ int main() {
     int currStep = 0;
     while (cpu.SI == 0 && cpu.PI == 0) {
         std::cout << "Zingsnis " << currStep << ": " << "PC = " << cpu.PC << ", SI = " << (int)cpu.SI << ", PI = " << (int)cpu.PI << ", A = " << cpu.A << ", B = " << cpu.B << "\n";
-        step(mem, cpu);
+        stepVM(mem, cpu);
         ++currStep;
     }
     std::cout << "Zingsnis " << currStep << ": " << "PC = " << cpu.PC << ", SI = " << (int)cpu.SI << ", PI = " << (int)cpu.PI << ", A = " << cpu.A << ", B = " << cpu.B << "\n";

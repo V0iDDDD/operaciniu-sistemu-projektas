@@ -24,6 +24,6 @@ uint8_t decode(const Word &word, Command &cmd, uint16_t &xy);
 // 0 - viskas gerai, priesingu atveju - kuri PI nustatyti
 uint8_t validateCommand(const Word &word);
 
-void step(Memory &mem, Cpu &cpu);
+void stepVM(Memory &mem, Cpu &cpu);
 
 #endif // VIRTUAL_MACHINE_HPP

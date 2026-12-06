@@ -49,7 +49,7 @@ uint8_t validateCommand(const Word &word) {
     return decode(word, cmd, xy);
 }
 
-void step(Memory &mem, Cpu &cpu) {
+void stepVM(Memory &mem, Cpu &cpu) {
     int realAddressOfCommand = translate(mem, cpu.PTR, cpu.PC);
     if (realAddressOfCommand == -1) {
         cpu.PI = PI_ADDRESS;

@@ -16,7 +16,8 @@ bool parseProgram(Memory &mem, const std::vector<std::string> &programLines, std
 bool loadProgram(Memory &mem, ChannelDevice &chadev, std::array<bool, USER_BLOCKS - SHARED_BLOCKS> &usedBlocks, Word &ptr);
 
 // Uzkrauna programa is isorines atminties pagal varda.
-// Si funkcija apjungia pries tai apaibreztas (cia ir ExternalMemory klasej)
+// isorine atmintis -> supervizorine atmintis -> naudotojo atmintis.
+// Si funkcija apjungia pries tai apibreztas (cia ir ExternalMemory klasej).
 // Jei viskas pavyko, grazina true. 
 // Priesingu atveju (yra klaidu, pvz., programa nerasta, parserio klaida, truksta atminties) - grazina false. 
 bool loadProgramFromDiskByName(Memory &mem, ChannelDevice &chadev, ExternalMemory &extmem, std::array<bool, USER_BLOCKS - SHARED_BLOCKS> &usedBlocks, const Word &programName, Word &ptr, std::string &errorMsg);
