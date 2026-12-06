@@ -144,7 +144,8 @@ int main() {
 
       {
             Memory m;
-            ChannelDevice ch(m);
+            ExternalMemory hdd;
+            ChannelDevice ch(m, hdd);
             std::array<bool, SHARED_FIRST_BLOCK> used{};
             Word ptr;
             parseProgram(m, {"$COD", "LA10", "HALT", "$DAT", "F0 : \"abcd\"", "$END"}, err);
@@ -169,7 +170,8 @@ int main() {
 
       { 
             Memory m;
-            ChannelDevice ch(m);
+            ExternalMemory hdd;
+            ChannelDevice ch(m, hdd);
             std::array<bool, SHARED_FIRST_BLOCK> used{};
             for (int i = 0; i < SHARED_FIRST_BLOCK - VIRTUAL_BLOCKS; ++i) {
                   used[i] = true;   // laisvi tik 16 bloku

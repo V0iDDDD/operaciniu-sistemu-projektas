@@ -1,7 +1,7 @@
 #include "channel_device.hpp"
 #include "machine.hpp"
 
-ChannelDevice::ChannelDevice(Memory &m) : mem(m) {}
+ChannelDevice::ChannelDevice(Memory &m, ExternalMemory &em) : mem(m), extmem(em){}
 
 bool ChannelDevice::xchg() {
     Block block;
@@ -21,6 +21,14 @@ bool ChannelDevice::xchg() {
             }
 
             block = mem.readBlock(SB + SUPER_FIRST_BLOCK);
+            break;
+
+        case ST_DT_EXTERNAL_MEMORY:
+            if (SB >= extmem.numberOfBlocks()) {
+                return false;
+            }
+
+            block = extmem.readBlock(SB);
             break;
         
         default:

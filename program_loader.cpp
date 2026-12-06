@@ -5,6 +5,21 @@
 
 constexpr size_t VALUE_START = 5;
 
+static std::string blockToString(const Block &block) {
+    std::string str;
+    for (int i = 0; i < BLOCK_WORDS; ++i) {
+        for (int j = 0; j < WORD_SIZE; ++j) {
+            char c = block.at(i).at(j);
+            if (c == '\0') {
+                return str;
+            }
+            str += c;
+        }
+    }
+
+    return str;
+}
+
 static bool isComment(const std::string &line, size_t start) {
     size_t j = 0;
     while (start + j < line.length()) {
@@ -238,3 +253,42 @@ bool loadProgram(Memory &mem, ChannelDevice &chadev, std::array<bool, USER_BLOCK
 
     return true;
 }
+
+bool loadProgramFromDiskByName(Memory &mem, ChannelDevice &chadev, ExternalMemory &extmem, std::array<bool, USER_BLOCKS - SHARED_BLOCKS> &usedBlocks, const Word &programName, Word &ptr, std::string &errorMsg) {
+    std::vector<std::string> programLines;
+    int start = extmem.findFirstProgramBlock(programName);
+    int numberOfBlocks = extmem.numberOfBlocks();
+
+    if (start == -1) {
+        errorMsg = "Program not found";
+        return false;
+    }
+
+    chadev.ST = ST_DT_EXTERNAL_MEMORY;
+    chadev.DT = ST_DT_SUPERVISOR_MEMORY;
+
+    for (int i = start; i < numberOfBlocks; ++i) {
+        chadev.SB = i;
+        chadev.DB = 0;
+        chadev.xchg();
+
+        std::string bufferBlockStr = blockToString(mem.readBlock(SUPER_FIRST_BLOCK));
+        if (bufferBlockStr.substr(0, WORD_SIZE) == "----") {
+            break;
+        }
+
+        programLines.push_back(bufferBlockStr);
+    }
+
+    if(!parseProgram(mem, programLines, errorMsg)) {
+        return false;
+    }
+
+    if(!loadProgram(mem, chadev, usedBlocks, ptr)) {
+        errorMsg = "Not enough memory";
+        return false;
+    }
+
+    return true;
+}
+
