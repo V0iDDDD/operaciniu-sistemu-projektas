@@ -5,10 +5,19 @@
 RealMachine::RealMachine() : chadev(mem, extmem) {}
 
 bool RealMachine::loadProgramByName(const std::string &programName, std::string &errorMsg) {
-    stopReason = "";
-    if(!loadProgramFromDiskByName(mem, chadev, extmem, usedBlocks, programName, cpu.PTR, errorMsg)) {
+    Word newPtr;
+    if(!loadProgramFromDiskByName(mem, chadev, extmem, usedBlocks, programName, newPtr, errorMsg)) {
         return false;
     }
+
+    if (isProgramLoaded) {
+        endProgram("Previously terminated: new program loaded");
+    }
+
+    cpu.PTR = newPtr;
+
+    stopReason = "";
+    timerInterrupts = 0;
 
     cpu.PC = 0;
     cpu.A = "0000";
@@ -19,13 +28,13 @@ bool RealMachine::loadProgramByName(const std::string &programName, std::string 
     cpu.TI = TI_START;
     cpu.MODE = MODE_USER;
 
-    isProgramRunning = true;
+    isProgramLoaded = true;
 
     return true;
 }
 
 void RealMachine::stepRM() {
-    if (!isProgramRunning) {
+    if (!isProgramLoaded) {
         return;
     }
 
@@ -92,8 +101,13 @@ void RealMachine::stepRM() {
             if (cpu.PI == PI_ASSIGNMENT) endProgram("Program terminated: PI = 4 (invalid assignment)");
         }
 
-        if (cpu.TI == 0) cpu.TI = TI_START;
-
+        if (cpu.TI == 0) {
+            cpu.TI = TI_START;
+            ++timerInterrupts;
+            if (timerInterrupts == MAX_TIMER_INTERRUPTS) {
+                endProgram("Program terminated: time limit exceeded");
+            }
+        }
         cpu.MODE = MODE_USER;
     }
 }
@@ -109,7 +123,7 @@ bool RealMachine::test() {
 
 void RealMachine::endProgram(std::string stopReasonMsg) {
     stopReason = stopReasonMsg;
-    isProgramRunning = false;
+    isProgramLoaded = false;
 
     uint16_t tableBlock; // a2 * 16 + a3, kur ptr = a0a1a2a3
     uint16_t blockUsedByVM;

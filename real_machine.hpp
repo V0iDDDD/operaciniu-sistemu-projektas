@@ -14,9 +14,10 @@ public:
     ExternalMemory extmem;
     ChannelDevice chadev;
     Cpu cpu;
+    uint16_t timerInterrupts = 0;
 
     std::array<bool, USER_BLOCKS - SHARED_BLOCKS> usedBlocks = {};
-    bool isProgramRunning = false;
+    bool isProgramLoaded = false;
     std::string stopReason;
     
     bool loadProgramByName(const std::string &programName, std::string &errorMsg);
@@ -24,7 +25,7 @@ public:
     bool test();
     void endProgram(std::string stopReasonMsg);
     void outputText(const std::string &text);
-    
+
 private:
     int getxyFromCommand();
 };

@@ -26,6 +26,7 @@ constexpr uint8_t MODE_SUPER = 1;
 constexpr uint8_t TI_START = 10;
 constexpr uint8_t TICKS_DEFAULT = 1;
 constexpr uint8_t TICKS_SI = 2; // IO ir bendra atmintis
+constexpr uint16_t MAX_TIMER_INTERRUPTS = 1000;
 
 struct Cpu {
     Word PTR = "0000", A = "0000", B = "0000";
