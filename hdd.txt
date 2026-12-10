@@ -1,0 +1,64 @@
+----
+loop
+$COD
+JP00
+$END
+----
+prg1
+$COD
+PMC0    # atspausdina C0 turini
+GIF0    # gauna skaiciu, patalpina F0
+PMD0    # atspausdina D0 turini
+GIF1    # gauna skaiciu, patalpina F1
+LAF0    # A := [F0]
+LBF1    # B := [F1]
+ADDA    # A := A + B
+SAF2    # [F2] := A
+PME0    # atspausdina E0 turini
+PIF2    # atspausdina F2 turini
+HALT    # baigia programa
+$DAT
+C0 : "Iveskite pirma skaiciu: nnnn"
+D0 : "Iveskite antra skaiciu: nnnn"
+E0 : "Suma: nnnn"
+F0 : 0000
+F1 : 0000
+F2 : 0000
+$END
+----
+prg2
+$COD
+PMD0    # atspausdina D0 turini
+GIF0    # gauna skaiciu, patalpina F0
+LAF0    # A := [F0]
+LOCK    # užimamas semaforas
+WS00    # bendroji_atmintis[00] := A
+ULCK    # atlaisvinamas semaforas
+HALT    # baigia programa
+$DAT
+D0 : "Iveskite skaiciu: nnnn"
+E0 : "Skaicius patalpintas bendroje atmintyjennnn"
+F0 : 0000
+$END
+----
+prg3
+$COD
+LOCK    # užimamas semaforas
+RS00    # A := bendroji_atmintis[00]
+ULCK    # atlaisvinamas semaforas
+SAF0    # [F0] := A
+PME0    # atspausdina E0 turini
+PIF0    # atspausdina skaiciu, patalpina F0
+HALT    # baigia programa
+$DAT
+E0 : "Skaicius patalpintas bendroje atmintyje: nnnn"
+F0 : 0000
+$END
+----
+labs
+$COD
+PM02
+HALT
+$DAT
+02 : "Labas, pasaulinnnn"
+$END
