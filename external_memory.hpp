@@ -20,8 +20,12 @@ class ExternalMemory {
 
         // grazina kiek yra is viso isorinej atminty bloku.
         int numberOfBlocks();
+
+        // grazina failo, kuriame yra isorine atmintis, varda
+        std::string getFileName();
     private:
         std::vector<std::string> lines;
+        std::string fileName;
 };
 
 #endif // EXTERNAL_MEMORY_HPP

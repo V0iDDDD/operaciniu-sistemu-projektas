@@ -54,9 +54,13 @@ bool ExternalMemory::load(const std::string &fileName, std::string &errorMsg) {
         return false;
     }
 
+    this->fileName = fileName;
     return true;
 }
 
+std::string ExternalMemory::getFileName() {
+    return fileName;
+}
 int ExternalMemory::numberOfBlocks() {
     return lines.size();
 }
