@@ -62,3 +62,15 @@ HALT
 $DAT
 02 : "Labas, pasaulinnnn"
 $END
+----
+name
+$COD
+PMA0
+GWB2
+PMB0
+HALT
+$DAT
+A0 : "Iveskite savo varda (4 simboliai:))nnnn"
+B0 : "Sveiki, "
+B3 : "nnnn"
+$END

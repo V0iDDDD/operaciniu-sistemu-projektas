@@ -24,9 +24,12 @@ public:
     void stepRM();
     bool test();
     void endProgram(std::string stopReasonMsg);
+    
+private:
     void outputText(const std::string &text);
 
-private:
+    // false, jei ivesties nera
+    bool inputText(std::string &text);
     int getxyFromCommand();
 };
 

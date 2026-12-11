@@ -33,8 +33,25 @@ bool ChannelDevice::xchg() {
             break;
         
         case ST_DT_IO_STREAM:
-            break;
+        {
+            std::string line;
+            if  (!std::getline(std::cin, line)) return false;
 
+            if (line.length() > BLOCK_WORDS * WORD_SIZE) {
+                line = line.substr(0, BLOCK_WORDS * WORD_SIZE);
+            }
+
+            while (line.length() < BLOCK_WORDS * WORD_SIZE) {
+                line += '\0';
+            }
+            
+            for (int i = 0; i < BLOCK_WORDS; ++i) {
+                block.at(i) = line.substr(i * WORD_SIZE, WORD_SIZE);
+            }
+
+            break;
+        }
+            
         default:
             return false;
     }

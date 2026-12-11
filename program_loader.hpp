@@ -22,4 +22,5 @@ bool loadProgram(Memory &mem, ChannelDevice &chadev, std::array<bool, USER_BLOCK
 // Priesingu atveju (yra klaidu, pvz., programa nerasta, parserio klaida, truksta atminties) - grazina false. 
 bool loadProgramFromDiskByName(Memory &mem, ChannelDevice &chadev, ExternalMemory &extmem, std::array<bool, USER_BLOCKS - SHARED_BLOCKS> &usedBlocks, const Word &programName, Word &ptr, std::string &errorMsg);
 
+std::string blockToString(const Block &block);
 #endif // PROGRAM_LOADER_HPP

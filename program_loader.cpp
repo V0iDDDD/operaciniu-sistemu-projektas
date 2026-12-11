@@ -5,7 +5,7 @@
 
 constexpr size_t VALUE_START = 5;
 
-static std::string blockToString(const Block &block) {
+std::string blockToString(const Block &block) {
     std::string str;
     for (int i = 0; i < BLOCK_WORDS; ++i) {
         for (int j = 0; j < WORD_SIZE; ++j) {

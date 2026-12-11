@@ -1,9 +1,51 @@
 #include "real_machine.hpp"
 #include "virtual_machine.hpp"
 #include "paging.hpp"
+#include "alu.hpp"
 
 RealMachine::RealMachine() : chadev(mem, extmem) {}
 
+static bool parseNumber(const std::string &text, int &value) {
+    value = 0;
+    bool isNegative = false;
+    size_t textLen = text.length();
+    if (textLen == 0) {
+        return false;
+    }
+
+    if (text[0] == '-') {
+        isNegative = true;
+        if (textLen == 1) {
+            return false;
+        }
+    }
+
+    size_t i = isNegative ? 1 : 0;
+    for (; i < textLen; ++i) {
+        char c = text[i];
+
+        if (c < '0' || c > '9') {
+            return false;
+        }
+
+        if (value > 32768) { 
+            return false;
+        }
+
+        value = value * 10 + (c - '0');
+    }
+
+    if (isNegative) {
+        value = -value;
+    }
+
+    if (value < -32768 || value > 32767) {
+        return false;
+    }
+
+    return true;
+
+}
 bool RealMachine::loadProgramByName(const std::string &programName, std::string &errorMsg) {
     Word newPtr;
     if(!loadProgramFromDiskByName(mem, chadev, extmem, usedBlocks, programName, newPtr, errorMsg)) {
@@ -91,6 +133,40 @@ void RealMachine::stepRM() {
                 outputText(text + "\n");
             }
 
+            else if (cpu.SI == SI_GW || cpu.SI == SI_GI || cpu.SI == SI_GM) {
+                int xy = getxyFromCommand();
+                std::string text;
+                if(!inputText(text)) endProgram("Program terminated: no input");
+
+                else {
+                    if (cpu.SI == SI_GW) {
+                        Word word;
+                        word = text.substr(0, WORD_SIZE);
+                    
+                    
+                        while(word.length() < WORD_SIZE) {
+                            word += " ";
+                        }
+
+                        mem.writeWord(translate(mem, cpu.PTR, xy), word);
+                    }   
+
+                    else if (cpu.SI == SI_GI) {
+                        int value;
+                        while (!parseNumber(text, value)) {
+                            outputText("Invalid number, try again\n");
+                            if (!inputText(text)) {
+                                endProgram("Program terminated: no input");
+                                break;
+                            }
+                        }
+
+                        if (isProgramLoaded) {
+                            mem.writeWord(translate(mem, cpu.PTR, xy), toHex((uint16_t(value))));
+                        }
+                    }
+                }   
+            }
             cpu.SI = 0;
         }
 
@@ -159,6 +235,18 @@ void RealMachine::outputText(const std::string &text) {
         chadev.xchg();
 
     }
+}
+
+bool RealMachine::inputText(std::string &text) {
+    chadev.ST = ST_DT_IO_STREAM;
+    chadev.DT = ST_DT_SUPERVISOR_MEMORY;
+    chadev.DB = 0;
+
+    if (!chadev.xchg()) return false;
+
+    text = blockToString(mem.readBlock(SUPER_FIRST_BLOCK));
+
+    return true;
 }
 
 int RealMachine::getxyFromCommand() {
