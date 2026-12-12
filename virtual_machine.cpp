@@ -170,13 +170,9 @@ void stepVM(Memory &mem, Cpu &cpu) {
 
         case Command::RS:
         case Command::WS:
-            if (xy >= SHARED_BLOCKS * BLOCK_WORDS) {
+            if (xy >= SHARED_DATA_WORDS) {
                 cpu.PI = PI_ADDRESS;
             }
-
-            // int realAddress = xy + SHARED_FIRST_BLOCK * BLOCK_WORDS;
-
-            // cpu.A = mem.readWord(realAddress);
             else if (command == Command::RS) cpu.SI = SI_RS;
             else if (command == Command::WS) cpu.SI = SI_WS;
             break;

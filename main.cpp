@@ -68,7 +68,7 @@ void showPanel(RealMachine &rm) {
     if (rm.isProgramLoaded) {
         showNextCommand(rm);
 
-        std::cout << "\nPress enter to execute one step, run to execute everything" << '\n';
+        std::cout << "\nPress (ENTER) to execute one step, run to execute everything" << '\n';
     }
     else {
         if (rm.stopReason != "") {
@@ -80,6 +80,38 @@ void showPanel(RealMachine &rm) {
     }
 
     std::cout << std::string(110, '-') << '\n';
+}
+
+void showHelp() {
+    std::cout << "load NAME  " << "load program NAME from disk" << '\n';
+    std::cout << "run        " << "run loaded program until the end" << '\n';
+    std::cout << "step       " << "enter step mode" << '\n';
+    std::cout << "(ENTER)    " << "execute one step of loaded program (if in step mode)" << '\n';
+    std::cout << "state      " << "show external devices, registers, next command" << '\n';
+    std::cout << "vm         " << "show VM memory" << '\n';
+    std::cout << "rm         " << "show RM memory" << '\n';
+    std::cout << "rm N       " << "show RM block N (" << 0 << "-" << TOTAL_BLOCKS - 1 << ")" << '\n';
+    std::cout << "prg        " << "show programs in the disk" << '\n';
+    std::cout << "help       " << "show this list" << '\n';
+    std::cout << "q          " << "quit" << '\n';
+}
+
+void showProgramNames(RealMachine &rm) {
+    int numberOfBlocks = rm.extmem.numberOfBlocks();
+    bool isName = false;
+    rm.chadev.ST = ST_DT_EXTERNAL_MEMORY;
+    rm.chadev.DT = ST_DT_SUPERVISOR_MEMORY;
+
+    for (int i = 0; i < numberOfBlocks; ++i) {
+        std::string word = blockToString(rm.extmem.readBlock(i)).substr(0, WORD_SIZE);
+        if (isName) {
+            std::cout << word << '\n';
+            isName = false;
+        }
+        if (word == "----") {
+            isName = true;
+        }
+    }
 }
 
 int main(int argc, char *argv[]) {
@@ -100,7 +132,10 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
+    showHelp();
+
     std::string line;
+    bool stepMode = false;
     while (true) {
         std::cout << "> ";
         if (!std::getline(std::cin, line)) break;
@@ -115,13 +150,32 @@ int main(int argc, char *argv[]) {
             command = line.substr(0, space);
             argument = line.substr(space + 1);
         }
+        
+        if (line == "help") {
+            showHelp();
+        }
 
-        if (command == "load") {
+        else if (line == "prg") {
+            showProgramNames(rm);
+        }
+        else if (command == "load") {
             if (!rm.loadProgramByName(argument, errorMsg)) {
                 std::cout << errorMsg << '\n';
             }
             else {
-                std::cout << "Program loaded successfully" << '\n';
+                stepMode = false;
+                std::cout << "Program loaded successfully! Type run or step" << '\n';
+            }
+        }
+        else if (line == "step") {
+            if (!rm.isProgramLoaded) {
+                std::cout << "No program to step through. Please load it first" << '\n';
+            } 
+            else if (stepMode) {
+                std::cout << "Already in step mode. Press (ENTER) to step through the program" << '\n';
+            }
+            else {
+                stepMode = true;
                 showPanel(rm);
             }
         }
@@ -131,7 +185,7 @@ int main(int argc, char *argv[]) {
                 continue;
             }
             if (!rm.isProgramLoaded) {
-                std::cout << "No program to run" << '\n';
+                std::cout << "No program to run. Please load it first" << '\n';
             } 
             else {
                 while (rm.isProgramLoaded) {
@@ -153,6 +207,9 @@ int main(int argc, char *argv[]) {
         else if (line == "") {
             if (!rm.isProgramLoaded) {
                 std::cout << "No program to run" << '\n';
+            }
+            else if (!stepMode) {
+                std::cout << "Type step to enter step mode" << '\n';
             }
             else {
                 int realAddress = translate(rm.mem, rm.cpu.PTR, rm.cpu.PC);
@@ -208,7 +265,7 @@ int main(int argc, char *argv[]) {
 
         else if (line == "vm") {
             if (!rm.isProgramLoaded) {
-                std::cout << "No program to run" << '\n';
+                std::cout << "No program loaded" << '\n';
             }
             else {
                 int realAddressOfNextCommand = translate(rm.mem, rm.cpu.PTR, rm.cpu.PC);

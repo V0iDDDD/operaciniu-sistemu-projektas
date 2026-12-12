@@ -34,6 +34,7 @@ LAF0    # A := [F0]
 LOCK    # užimamas semaforas
 WS00    # bendroji_atmintis[00] := A
 ULCK    # atlaisvinamas semaforas
+PME0    # atspausdina E0 turini
 HALT    # baigia programa
 $DAT
 D0 : "Iveskite skaiciu: nnnn"
@@ -66,11 +67,10 @@ $END
 name
 $COD
 PMA0
-GWB2
+GMB2
 PMB0
 HALT
 $DAT
-A0 : "Iveskite savo varda (4 simboliai:))nnnn"
+A0 : "Iveskite savo varda: nnnn"
 B0 : "Sveiki, "
-B3 : "nnnn"
 $END

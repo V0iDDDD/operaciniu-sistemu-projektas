@@ -165,7 +165,59 @@ void RealMachine::stepRM() {
                             mem.writeWord(translate(mem, cpu.PTR, xy), toHex((uint16_t(value))));
                         }
                     }
+
+                    else if (cpu.SI == SI_GM) {
+                        text = text.substr(0, BLOCK_WORDS * WORD_SIZE - WORD_SIZE);
+                        text += "nnnn";
+                        while (text.length() % WORD_SIZE != 0) {
+                            text += " ";
+                        }
+                        
+                        for (size_t i = 0; i < text.length() / WORD_SIZE; ++i) {
+                            int realAddress = translate(mem, cpu.PTR, xy + i);
+                            if (realAddress == -1) {
+                                cpu.PI = PI_ADDRESS;
+                                break;
+                            }
+
+                            mem.writeWord(realAddress, text.substr(i * WORD_SIZE, WORD_SIZE));
+                        }
+                    }
                 }   
+            }
+            else if (cpu.SI == SI_LOCK) {
+                if (mem.readWord(SEMAPHORE_ADDRESS) == "0001") {
+                    cpu.PI = PI_ASSIGNMENT;
+                }
+                else {
+                    mem.writeWord(SEMAPHORE_ADDRESS, "0001");
+                }
+            }
+            else if (cpu.SI == SI_ULCK) {
+                if (mem.readWord(SEMAPHORE_ADDRESS) != "0001") {
+                    cpu.PI = PI_ASSIGNMENT;
+                }
+                else {
+                    mem.writeWord(SEMAPHORE_ADDRESS, "0000");
+                }
+            }
+            else if (cpu.SI == SI_RS) {
+                if (mem.readWord(SEMAPHORE_ADDRESS) != "0001") {
+                    cpu.PI = PI_ASSIGNMENT;
+                }
+                else {
+                    int xy = getxyFromCommand();
+                    cpu.A = mem.readWord(SHARED_FIRST_BLOCK * BLOCK_WORDS + xy);
+                }
+            }
+            else if (cpu.SI == SI_WS) {
+                if (mem.readWord(SEMAPHORE_ADDRESS) != "0001") {
+                    cpu.PI = PI_ASSIGNMENT;
+                }
+                else {
+                    int xy = getxyFromCommand();
+                    mem.writeWord(SHARED_FIRST_BLOCK * BLOCK_WORDS + xy, cpu.A);
+                }
             }
             cpu.SI = 0;
         }
@@ -200,6 +252,7 @@ bool RealMachine::test() {
 void RealMachine::endProgram(std::string stopReasonMsg) {
     stopReason = stopReasonMsg;
     isProgramLoaded = false;
+    mem.writeWord(SEMAPHORE_ADDRESS, "0000");
 
     uint16_t tableBlock; // a2 * 16 + a3, kur ptr = a0a1a2a3
     uint16_t blockUsedByVM;
