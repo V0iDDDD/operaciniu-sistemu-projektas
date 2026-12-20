@@ -14,7 +14,6 @@ public:
     ExternalMemory extmem;
     ChannelDevice chadev;
     Cpu cpu;
-    uint16_t timerInterrupts = 0;
 
     std::array<bool, USER_BLOCKS - SHARED_BLOCKS> usedBlocks = {};
     bool isProgramLoaded = false;

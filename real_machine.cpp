@@ -59,7 +59,6 @@ bool RealMachine::loadProgramByName(const std::string &programName, std::string 
     cpu.PTR = newPtr;
 
     stopReason = "";
-    timerInterrupts = 0;
 
     cpu.PC = 0;
     cpu.A = "0000";
@@ -231,10 +230,6 @@ void RealMachine::stepRM() {
 
         if (cpu.TI == 0) {
             cpu.TI = TI_START;
-            ++timerInterrupts;
-            if (timerInterrupts == MAX_TIMER_INTERRUPTS) {
-                endProgram("Program terminated: time limit exceeded");
-            }
         }
         cpu.MODE = MODE_USER;
     }
