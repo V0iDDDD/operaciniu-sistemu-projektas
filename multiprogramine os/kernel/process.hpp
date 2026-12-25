@@ -1,0 +1,56 @@
+#ifndef PROCESS_TYPES_HPP
+#define PROCESS_TYPES_HPP
+
+#include "resource.hpp"
+#include "kernel.hpp"
+#include <cstdint>
+#include <string>
+
+enum ProcessState {sRun, sReady, sBlock, sReadyStop, sBlockStop};
+enum PIReg {piNone, piInvalidOpCode, piInvalidAddress, piOverflow, piIllegalAssignment};
+enum SIReg {siNone, siGetData, siPutData, siHalt};
+
+class Process
+{
+    protected:
+        uint8_t step = 0;
+    public:
+        ProcessList* list;
+        uint16_t ID;
+        SavedRegisters saved_registers;
+        ResourceList* created_resources;
+        ElementList* owned_resources;
+        ProcessState state;
+        uint8_t priority;
+        Process* parent;
+        ProcessList* children;
+        Kernel* kernel;
+        std::string username;
+        Process(Process* parent, ProcessState state, uint8_t priority, ElementList* elements, std::string username);
+        void stop();
+        void start();
+        void run();
+};
+
+class ProcessList
+{
+    public:
+        Kernel* kernel;
+        Process** processes;
+        uint16_t count;
+        ProcessList();
+        void add(Process* process);
+};
+
+class SavedRegisters
+{
+    public:
+        Word PTR, A, B;
+        uint16_t PC;
+        PIReg PI;
+        SIReg SI;
+        uint8_t SF, MODE, TI;
+        SavedRegisters();
+};
+
+#endif
