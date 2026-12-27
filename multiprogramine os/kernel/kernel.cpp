@@ -4,6 +4,79 @@
 #include "kernel.hpp"
 #include "system.hpp"
 
+const char* resourceNames[rCount] = {
+    "UserMemory", "SupervisorMemory", "ChannelDevice", "Semaphore", "NonExistent", 
+    "MosEnd", "KeyboardInput", "ProgramName", "TaskInSupMemory", "LoadPackage", "FromLoader",
+    "InterEvent", "InterToGov", "UserInput", "OutputLine"
+};
+
+bool Kernel::giveElement(Resource& r, Process* p)
+{
+    for (Element* e : r.elements) 
+    {   
+        // nullptr - elementas tinka bet kuriam procesui
+        if (e->receiver == nullptr || e->receiver == p) 
+        {
+            r.elements.erase(std::remove(r.elements.begin(), r.elements.end(), e), r.elements.end());
+            p->owned_resources.push_back(e); 
+            std::cout << p->username << '#' << p->ID << " received " << resourceNames[e->type] << '\n';
+            return true;
+        }
+    }
+    return false;
+}
+
+void Kernel::request(ResourceType type)
+{
+    Resource& r = resources[type];
+    if (giveElement(r, running)) 
+        return;
+
+    running->state = sBlock;
+    r.waiting.push_back(running);
+    std::cout << running->username << '#' << running->ID << " is waiting for " << resourceNames[type] << '\n';
+    
+}
+void Kernel::release(ResourceType type, Process* receiver, int number, std::string text)
+{
+    Resource& r = resources[type];
+    Element* e;
+    if (type <= rNonExistent) // statinis resursas
+    {
+        e = running->getElement(type);
+        if (e != nullptr)
+            running->owned_resources.erase(std::remove(running->owned_resources.begin(), running->owned_resources.end(), e), running->owned_resources.end());
+        else 
+        {
+            std::cout << "Error: process " << running->username << '#' << running->ID << " attempted to release a static resource " << resourceNames[type] << " which it doesn't own" << '\n'; 
+            return;
+        }   
+    }
+    else
+    {
+        e = new Element();
+        e->type = type;
+        e->receiver = receiver;
+        e->number = number;
+        e->text = text;
+        e->sender = running;
+    }
+
+    r.elements.push_back(e);
+    std::cout << running->username << '#' << running->ID << " released " << resourceNames[type] << '\n';
+
+    std::vector<Process*> waitproc = r.waiting;
+
+    for (Process* p : waitproc)
+    {
+        if (giveElement(r, p))
+        {
+            r.waiting.erase(std::remove(r.waiting.begin(), r.waiting.end(), p), r.waiting.end());
+            p->state = sReady;
+        }
+    }
+}
+
 Kernel::Kernel(RealMachine* rm)
 {
     running = nullptr;
@@ -41,7 +114,7 @@ void Kernel::createProcess(Process* p)
     if (p->parent != nullptr)
         p->parent->children.push_back(p);
     
-    std::cout << "Sukurtas procesas " << p->username << '#' << p->ID << '\n';
+    std::cout << "Process created: " << p->username << '#' << p->ID << '\n';
 }
 
 void Kernel::runProcess()
@@ -75,7 +148,7 @@ void Kernel::destroyProcess(Process* p)
 
     if (running == p) running = nullptr;
 
-    std::cout << "Sunaikintas procesas " << p->username << '#' << p->ID << '\n';
+    std::cout << "Process destroyed: " << p->username << '#' << p->ID << '\n';
 
     delete p;
 }
