@@ -1,22 +1,24 @@
 #include "system.hpp"
+#include <iostream>
 
 void StartStop::run()
 {
     switch (step)
     {
-        case 0:
+        case 1:
             createResources();
             break;
-        case 1:
+        case 2:
             createProcesses();
             break;
-        case 2:
-            deleteProcesses();
-            break;
         case 3:
-            deleteResources();
+            kernel->request(rMosEnd);
             break;
         case 4:
+            deleteProcesses();
+            break;
+        case 5:
+            deleteResources();
             endProgram();
             break;
     }
@@ -26,35 +28,52 @@ void StartStop::run()
 
 void StartStop::createResources()
 {
-    Resource* user_memory = new Resource(this, 0);
-    Resource* supervisor_memory = new Resource(this, 1);
-    Resource* channel_device = new Resource(this, 2);
-    Resource* semaphore = new Resource(this, 3);
-    Resource* nonexistent = new Resource(this, 4);
-    // add to resource list?
+    // kuriam tik statinius resursus
+    // kol kas kiekvienas resursas turi po viena elementa (egzemplioriu)
+    for (int i = rUserMemory; i <= rNonExistent; i++)
+    {
+        Element* e = new Element();
+        e->type = (ResourceType)i;
+        kernel->resources[i].elements.push_back(e);
+    }
+    std::cout << "Static resources created\n";
 }
 
 void StartStop::createProcesses()
 {
-    ReadFromInterface read_from_interface = ReadFromInterface(this, ProcessState::sReady, 2, nullptr, "ReadFromInterface");
-    ProgramValidator program_validator = ProgramValidator(this, ProcessState::sReady, 2, nullptr, "ProgramValidator");
-    MainProc(this, ProcessState::sReady, 2, nullptr, "MainProc");
-    Loader(this, ProcessState::sReady, 2, nullptr, "Loader");
-    Interrupt(this, ProcessState::sReady, 2, nullptr, "Interrupt");
-    PrintLine(this, ProcessState::sReady, 2, nullptr, "PrintLine");
-
-    // add to process list?
-
-    state = ProcessState::sBlock;
+    kernel->createProcess(new ReadFromInterface(this, ProcessState::sReady, 2, nullptr, "ReadFromInterface"));
+    kernel->createProcess(new ProgramValidator(this, ProcessState::sReady, 2, nullptr, "ProgramValidator"));
+    kernel->createProcess(new MainProc(this, ProcessState::sReady, 2, nullptr, "MainProc"));
+    kernel->createProcess(new Loader(this, ProcessState::sReady, 2, nullptr, "Loader"));
+    kernel->createProcess(new Interrupt(this, ProcessState::sReady, 2, nullptr, "Interrupt"));
+    kernel->createProcess(new PrintLine(this, ProcessState::sReady, 2, nullptr, "PrintLine"));
 }
 
 void StartStop::deleteProcesses()
 {
-    ProcessList* list = kernel->processes;
-    for (uint16_t i = 0; i < list->count; i++)
+    std::vector<Process*> kids = children;
+
+    for (Process* p : kids)
     {
-        Process* process = list->processes[i];
-        if (process != nullptr)
-            delete list->processes[i];
+        kernel->destroyProcess(p);
     }
+}
+
+void StartStop::deleteResources()
+{
+    for (int i = 0; i < rCount; i++)
+    {
+        Resource& r = kernel->resources[i];
+        for (Element* e : r.elements)
+        {
+            delete e;
+        }
+        r.elements.clear();
+    }
+}
+
+void StartStop::endProgram()
+{
+    kernel->shutdown = true;
+    std::cout << "System shutdown\n";
 }

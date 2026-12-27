@@ -12,6 +12,7 @@ class Kernel
 {
     public:
         uint16_t next_id = 1;
+        bool shutdown = false;
         std::vector<Process*> processes;
         Resource resources[rCount];
         Process* running;
