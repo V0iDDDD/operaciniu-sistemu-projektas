@@ -2,12 +2,19 @@
 #define RESOURCE_HPP
 
 #include <cstdint>
+#include <string>
 
 class Process;
 class ProcessList;
 class Kernel;
 class ElementList;
 class ResourceList;
+
+enum ResourceType {
+    rUserMemory, rSupervisorMemory, rChannelDevice, rSemaphore, rNonExistent, 
+    rMosEnd, rKeyboardInput, rProgramName, rTaskInSupMemory, rLoadPackage, rFromLoader,
+    rInterEvent, rInterToGov, rUserInput, rOutputLine
+};
 
 class Resource
 {
@@ -35,11 +42,13 @@ class ResourceList
 class Element
 {
     public:
-        ElementList* element_list;
-        Process* receiver;
-        Process* sender;
-        bool ret_list;
-        Element();
+        ResourceType type; 
+        int number = 0; 
+        std::string text;
+        ElementList* element_list = nullptr;
+        Process* receiver = nullptr;
+        Process* sender = nullptr;
+        bool ret_list = false;
 };
 
 class ElementList
