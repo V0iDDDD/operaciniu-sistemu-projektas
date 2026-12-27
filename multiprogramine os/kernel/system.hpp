@@ -1,4 +1,7 @@
-#include "process.hpp"
+#ifndef SYSTEM_HPP
+#define SYSTEM_HPP
+
+#include "kernel.hpp"
 
 class StartStop : public Process
 {
@@ -57,3 +60,5 @@ class PrintLine : public Process
         PrintLine(Process* parent, ProcessState state, uint8_t priority, ElementList* elements, std::string username);
         void run();
 };
+
+#endif // SYSTEM_HPP

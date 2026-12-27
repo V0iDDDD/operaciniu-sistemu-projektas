@@ -1,9 +1,13 @@
 #ifndef RESOURCE_HPP
 #define RESOURCE_HPP
 
-#include "process.hpp"
-#include "kernel.hpp"
 #include <cstdint>
+
+class Process;
+class ProcessList;
+class Kernel;
+class ElementList;
+class ResourceList;
 
 class Resource
 {
@@ -41,7 +45,7 @@ class Element
 class ElementList
 {
     public:
-        Resource resource;
+        Resource* resource;
         Element* elements;
         uint16_t count;
         ElementList();

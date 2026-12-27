@@ -2,13 +2,27 @@
 #define PROCESS_TYPES_HPP
 
 #include "resource.hpp"
-#include "kernel.hpp"
+#include "../machine.hpp"
 #include <cstdint>
 #include <string>
+
+class Kernel;
+class ProcessList;
 
 enum ProcessState {sRun, sReady, sBlock, sReadyStop, sBlockStop};
 enum PIReg {piNone, piInvalidOpCode, piInvalidAddress, piOverflow, piIllegalAssignment};
 enum SIReg {siNone, siGetData, siPutData, siHalt};
+
+class SavedRegisters
+{
+    public:
+        Word PTR, A, B;
+        uint16_t PC;
+        PIReg PI;
+        SIReg SI;
+        uint8_t SF, MODE, TI;
+        SavedRegisters();
+};
 
 class Process
 {
@@ -42,15 +56,5 @@ class ProcessList
         void add(Process* process);
 };
 
-class SavedRegisters
-{
-    public:
-        Word PTR, A, B;
-        uint16_t PC;
-        PIReg PI;
-        SIReg SI;
-        uint8_t SF, MODE, TI;
-        SavedRegisters();
-};
 
 #endif
