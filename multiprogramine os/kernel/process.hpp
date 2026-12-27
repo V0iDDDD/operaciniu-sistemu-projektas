@@ -9,7 +9,6 @@
 #include <vector>
 
 class Kernel;
-class ProcessList;
 
 enum ProcessState {sRun, sReady, sBlock, sReadyStop, sBlockStop};
 enum InterruptType {tPI, tSI, tTI};
@@ -19,15 +18,13 @@ class Process
     protected:
         uint8_t step = 1; // kaip diagramose
     public:
-        ProcessList* list;
-        uint16_t ID;
+        uint16_t ID = 0;
         Cpu saved_registers;
-        ResourceList* created_resources;
         std::vector<Element*> owned_resources;
         ProcessState state;
         uint8_t priority;
         Process* parent;
-        ProcessList* children;
+        std::vector<Process*> children;
         Kernel* kernel = nullptr;
         std::string username;
         Process(Process* parent, ProcessState state, uint8_t priority, Element* element, std::string username);
@@ -39,16 +36,5 @@ class Process
         // (kazkoki konkretu procesa) butu kvieciamas ne tik ~Process(), bet
         // ir to procesos destruktorius (pvz ~Loader())
 };
-
-class ProcessList
-{
-    public:
-        Kernel* kernel;
-        Process** processes;
-        uint16_t count;
-        ProcessList();
-        void add(Process* process);
-};
-
 
 #endif

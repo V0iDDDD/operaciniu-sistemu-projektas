@@ -6,19 +6,23 @@
 #include "../real_machine.hpp"
 #include <cstdint>
 #include <string>
+#include <vector>
 
 class Kernel
 {
     public:
-        ProcessList* processes;
-        ResourceList* resources;
-        ProcessList* ready_procs;
+        uint16_t next_id = 1;
+        std::vector<Process*> processes;
+        Resource resources[rOutputLine + 1];
         Process* running;
         RealMachine* real_machine;
         Kernel(RealMachine* real_machine);
         void processPlanner();
-        void resourceAllocator();
         void runProcess();
+        void createProcess(Process* p);
+        void destroyProcess(Process* p);
+        void request(ResourceType type);
+        void release(ResourceType type, Process* receiver = nullptr, int number = 0, std::string text = "");
 };
 
 #endif

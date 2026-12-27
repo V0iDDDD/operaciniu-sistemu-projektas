@@ -3,20 +3,16 @@
 
 Kernel::Kernel(RealMachine* rm)
 {
-    processes = new ProcessList();
-    resources = new ResourceList();
-    ready_procs = new ProcessList();
     running = nullptr;
     real_machine = rm;
 
     StartStop* startstop = new StartStop(nullptr, ProcessState::sReady, 2, nullptr, "StartStop");
-    processes->add(startstop);
-    ready_procs->add(startstop);
     running = startstop;
 }
 
 void Kernel::processPlanner()
 {
+    /*
     if (running->state == ProcessState::sBlock)
     {
         // add to blocked list
@@ -30,11 +26,7 @@ void Kernel::processPlanner()
             highest = ready_procs->processes[i];
     
     running = highest;
-}
-
-void Kernel::resourceAllocator()
-{
-    
+    */
 }
 
 void Kernel::runProcess()
