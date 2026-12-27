@@ -1,6 +1,6 @@
 #include "process.hpp"
 
-Process::Process(Process* parent, ProcessState state, uint8_t priority, ElementList elements, std::string username)
+Process::Process(Process* parent, ProcessState state, uint8_t priority, ElementList* elements, std::string username)
 {
     this->parent = parent;
     this->state = state;

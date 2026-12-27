@@ -27,7 +27,7 @@ class SavedRegisters
 class Process
 {
     protected:
-        uint8_t step = 0;
+        uint8_t step = 1; // kaip diagramose
     public:
         ProcessList* list;
         uint16_t ID;
@@ -43,7 +43,10 @@ class Process
         Process(Process* parent, ProcessState state, uint8_t priority, ElementList* elements, std::string username);
         void stop();
         void start();
-        void run();
+        virtual void run() = 0;
+        virtual ~Process() {} // kad trinant paveldejusios klases objekta
+        // (kazkoki konkretu procesa) butu kvieciamas ne tik ~Process(), bet
+        // ir to procesos destruktorius (pvz ~Loader())
 };
 
 class ProcessList

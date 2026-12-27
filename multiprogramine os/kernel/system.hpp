@@ -12,15 +12,16 @@ class StartStop : public Process
         void deleteProcesses();
         void endProgram();
     public:
-        StartStop(Process* parent, ProcessState state, uint8_t priority, ElementList* elements, std::string username);
-        void run();
+        using Process::Process; // visu procesu konstruktorius realiai toks pat kaip Process
+        // taip tiesiog galima isvengt rasyt ta pati visur
+        void run() override;
 };
 
 class ReadFromInterface : public Process
 {
     public:
-        ReadFromInterface(Process* parent, ProcessState state, uint8_t priority, ElementList* elements, std::string username);
-        void run();
+        using Process::Process; 
+        void run() override;
 };
 
 class ProgramValidator : public Process
@@ -29,36 +30,53 @@ class ProgramValidator : public Process
         void checkProgramName();
         void validateProgram();
     public:
-        ProgramValidator(Process* parent, ProcessState state, uint8_t priority, ElementList* elements, std::string username);
-        void run();
+        using Process::Process;
+        void run() override;
 };
 
 class MainProc : public Process
 {
     public:
-        MainProc(Process* parent, ProcessState state, uint8_t priority, ElementList* elements, std::string username);
-        void run();
+        using Process::Process;
+        void run() override;
 };
 
 class Loader : public Process
 {
     public:
-        Loader(Process* parent, ProcessState state, uint8_t priority, ElementList* elements, std::string username);
-        void run();
+        using Process::Process;
+        void run() override;
 };
 
 class Interrupt : public Process
 {
+    private:
+        int type;
+        Process* gov;
     public:
-        Interrupt(Process* parent, ProcessState state, uint8_t priority, ElementList* elements, std::string username);
-        void run();
+        using Process::Process;
+        void run() override;
 };
 
 class PrintLine : public Process
 {
     public:
-        PrintLine(Process* parent, ProcessState state, uint8_t priority, ElementList* elements, std::string username);
-        void run();
+        using Process::Process;
+        void run() override;
+};
+
+class JobGovernor : public Process
+{
+    public:
+        using Process::Process;
+        void run() override;
+};
+
+class VirtualMachine : public Process
+{
+    public:
+        using Process::Process;
+        void run() override;
 };
 
 #endif // SYSTEM_HPP
