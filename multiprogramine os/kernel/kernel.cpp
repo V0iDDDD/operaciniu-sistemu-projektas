@@ -89,21 +89,30 @@ Kernel::Kernel(RealMachine* rm)
 
 void Kernel::processPlanner()
 {
-    /*
-    if (running->state == ProcessState::sBlock)
-    {
-        // add to blocked list
+    if (running != nullptr && running->state == sRun) 
+        running->state = sReady;
+    
+    Process* best = nullptr;
+
+    for (Process* p : processes) {
+        if (p->state == sReady)
+        {
+            if (best == nullptr || p->priority > best->priority) 
+                best = p;
+        }
     }
 
-    Process* highest = ready_procs->processes[0];
-
-    // get first ready process with highest priority
-    for (uint16_t i = 0; i < ready_procs->count; i++)
-        if (ready_procs->processes[i]->priority > highest->priority)
-            highest = ready_procs->processes[i];
-    
-    running = highest;
-    */
+    if (best != nullptr)
+    {
+        processes.erase(std::remove(processes.begin(), processes.end(), best), processes.end());
+        processes.push_back(best); // perkeliam i gala, kad kitakart pirmesnis butu kitas
+        best->state = sRun;
+        running = best;
+    }
+    else
+    {
+        running = nullptr; // kai bus Idle, sio atvejo nebus, nes Idle visada pasiruoses
+    }
 }
 
 void Kernel::createProcess(Process* p) 
