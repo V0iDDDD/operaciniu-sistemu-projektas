@@ -13,7 +13,7 @@ class Kernel
     public:
         uint16_t next_id = 1;
         std::vector<Process*> processes;
-        Resource resources[rOutputLine + 1];
+        Resource resources[rCount];
         Process* running;
         RealMachine* real_machine;
         Kernel(RealMachine* real_machine);

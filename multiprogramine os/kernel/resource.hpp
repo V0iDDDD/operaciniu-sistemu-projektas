@@ -10,7 +10,7 @@ class Process;
 enum ResourceType {
     rUserMemory, rSupervisorMemory, rChannelDevice, rSemaphore, rNonExistent, 
     rMosEnd, rKeyboardInput, rProgramName, rTaskInSupMemory, rLoadPackage, rFromLoader,
-    rInterEvent, rInterToGov, rUserInput, rOutputLine
+    rInterEvent, rInterToGov, rUserInput, rOutputLine, rCount
 };
 
 class Element
