@@ -161,3 +161,24 @@ void Kernel::destroyProcess(Process* p)
 
     delete p;
 }
+
+Kernel::~Kernel()
+{
+    std::vector<Process*> copy = processes;
+
+    for (Process* p : copy)
+    {
+        if (p->parent == nullptr)
+            destroyProcess(p);
+    }
+
+    for (int i = 0; i < rCount; i++)
+    {
+        Resource& r = resources[i];
+        for (Element* e : r.elements)
+        {
+            delete e;
+        }
+        r.elements.clear();
+    }
+}

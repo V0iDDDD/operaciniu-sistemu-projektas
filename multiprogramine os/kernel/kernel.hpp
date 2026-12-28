@@ -24,6 +24,7 @@ class Kernel
         void destroyProcess(Process* p);
         void request(ResourceType type);
         void release(ResourceType type, Process* receiver = nullptr, int number = 0, std::string text = "");
+        ~Kernel();
     private:
         bool giveElement(Resource& r, Process* p);
 };

@@ -70,6 +70,7 @@ void StartStop::deleteResources()
         }
         r.elements.clear();
     }
+    std::cout << "Resources destroyed\n";
 }
 
 void StartStop::endProgram()
