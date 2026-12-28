@@ -1,5 +1,10 @@
 #include "system.hpp"
 
 void PrintLine::run() {
-    // TODO
+    switch(step)
+    {
+        case 1:
+        kernel->request(rOutputLine);
+        break;
+    }
 }

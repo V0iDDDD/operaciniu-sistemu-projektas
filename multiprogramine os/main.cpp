@@ -2,6 +2,7 @@
 #include <string>
 #include "real_machine.hpp"
 #include "paging.hpp"
+#include "kernel/kernel.hpp"
 
 void showRegisters(RealMachine &rm) {
     Cpu &cpu = rm.cpu;
@@ -93,6 +94,7 @@ void showHelp() {
     std::cout << "rm N       " << "show RM block N (" << 0 << "-" << TOTAL_BLOCKS - 1 << ")" << '\n';
     std::cout << "prg        " << "show programs in the disk" << '\n';
     std::cout << "help       " << "show this list" << '\n';
+    std::cout << "os         " << "start multiprogram os" << '\n';
     std::cout << "q          " << "quit" << '\n';
 }
 
@@ -195,7 +197,19 @@ int main(int argc, char *argv[]) {
             }
             
         }
-            
+        
+        else if (line == "os") {
+            Kernel kernel(&rm);
+            while (!kernel.shutdown) {
+                kernel.processPlanner();
+                if (kernel.running == nullptr) {
+                    std::cout << "All processes blocked\n";
+                    break;
+                }
+
+                kernel.runProcess();
+            }
+        }
         else if (line == "q") {
             break;
         }
